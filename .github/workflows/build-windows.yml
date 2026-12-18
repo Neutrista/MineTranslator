@@ -1,0 +1,33 @@
+
+name: Build MineTranslator for Windows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Set up Python for the build only
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install packager
+        run: python -m pip install pyinstaller
+
+      - name: Build portable EXE
+        run: pyinstaller --onefile --windowed --name MineTranslator MineTranslator.py
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: MineTranslator-Windows
+          path: dist/MineTranslator.exe
+          if-no-files-found: error
